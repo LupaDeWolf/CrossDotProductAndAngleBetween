@@ -11,20 +11,20 @@ namespace CrossDotProductAndAngleBetween
 
     public class Master
     {
-        public static void Main()
+        private static void Main()
         {
             GetInput.GetInput input = new GetInput.GetInput();
             int whatDo = 0;
-            Console.WriteLine("Please enter one of corresponding numbers:\n1: Cross Product\n2: Dot Product\n3: Angle Between\n4: Magnetude\n5: Projection\n6: Matrix Scaler Multiplication\n7: Matrix Addition\n8: Matrix Subtraction\n9: Transpose");
+            Console.WriteLine("Please enter one of corresponding numbers:\n1: Cross Product\n2: Dot Product\n3: Angle Between\n4: Magnetude\n5: Projection\n6: Matrix Scaler Multiplication\n7: Matrix Addition\n8: Matrix Subtraction\n9: Transpose\n10: Matrix Multiplication\n11: Make Transformation Matrix");
             while (true)
             {
                 try
                 {
 
                     whatDo = int.Parse(Console.ReadLine());
-                    if (whatDo > 9 || whatDo < 1)
+                    if (whatDo > 11 || whatDo < 1)
                     {
-                        Console.WriteLine("Please enter a number between 1 and 9");
+                        Console.WriteLine("Please enter a number between 1 and 11");
                         continue;
                     }
                 }
@@ -37,7 +37,7 @@ namespace CrossDotProductAndAngleBetween
             }
 
             var vectorVals = GetVectorInput(2, 2, 2, true);
-            var matrixVals = GetMatrixInput(1, 1, 2, true);
+            var matrixVals = GetMatrixInput(1, 1, 2, false, true);
 
 
             switch (whatDo)
@@ -80,6 +80,14 @@ namespace CrossDotProductAndAngleBetween
                 case 9:
                     matrixVals = GetMatrixInput(1, 1, 1);
                     MatrixCalculator.Transpose(matrixVals.Item1);
+                    break;
+                case 10:
+                    matrixVals = GetMatrixInput(1, 1, 2, true);
+                    MatrixCalculator.Multiplication(matrixVals.Item1, matrixVals.Item2);
+                    break;
+                case 11:
+                    matrixVals = GetMatrixInput(1, 1, 1);
+                    MatrixCalculator.MakeTransformationMatrix(matrixVals.Item1);
                     break;
             }
         }
@@ -223,7 +231,7 @@ namespace CrossDotProductAndAngleBetween
             return (a, b);
         }
 
-        public static (double[,], double[,]) GetMatrixInput(int minCols = 1, int minRows = 1, int numArrs = 2, bool init = false)
+        public static (double[,], double[,]) GetMatrixInput(int minCols = 1, int minRows = 1, int numArrs = 2, bool multing = false, bool init = false)
         {
 
             if (init)
@@ -232,51 +240,112 @@ namespace CrossDotProductAndAngleBetween
                 return (null, null);
             }
 
-            int numCols;
-            int numRows;
+            int numM1Cols = 1; // matrix 2's rows
+            int numM1Rows = 1; // matrix 2's cols
             int whatRow = 0;
-            Console.WriteLine("Please enter the number of columns");
-            while (true)
-            {
-                try
-                {
-                    numCols = int.Parse(Console.ReadLine());
-                } catch
-                {
-                    Console.WriteLine("Please enter an Integer");
-                    continue;
-                }
-                if (numCols < minCols)
-                {
-                    Console.WriteLine("Please enter an Integer greater than 0");
-                    continue;
-                }
-                break;
-            }
 
-            Console.WriteLine("Please enter the number of rows");
-            while (true)
+            if (multing)
             {
-                try
+                Console.WriteLine("Please enter the number of rows for your first matrix,\nmaking sure that it matches the number of columns for your second matrix");
+                while (true)
                 {
-                    numRows = int.Parse(Console.ReadLine());
+                    try
+                    {
+                        numM1Rows = int.Parse(Console.ReadLine());
+                    }
+                    catch
+                    {
+                        Console.WriteLine("Please enter an Integer");
+                        continue;
+                    }
+                    if (numM1Rows < minRows)
+                    {
+                        Console.WriteLine("Please enter an Integer greater than 0");
+                        continue;
+                    }
+                    break;
                 }
-                catch
+
+                Console.WriteLine("Please enter the number of columns for your first matrix,\nmaking sure that it matches the number of rows for your second matrix");
+                while (true)
                 {
-                    Console.WriteLine("Please enter an Integer");
-                    continue;
+                    try
+                    {
+                        numM1Cols = int.Parse(Console.ReadLine());
+                    }
+                    catch
+                    {
+                        Console.WriteLine("Please enter an Integer");
+                        continue;
+                    }
+                    if (numM1Cols < minCols)
+                    {
+                        Console.WriteLine("Please enter an Integer greater than 0");
+                        continue;
+                    }
+                    break;
                 }
-                if (numRows < minRows)
+
+                
+            } else
+            {
+                Console.WriteLine("Please enter the number of columns");
+                while (true)
                 {
-                    Console.WriteLine("Please enter an Integer greater than 0");
-                    continue;
+                    try
+                    {
+                        numM1Cols = int.Parse(Console.ReadLine());
+                    }
+                    catch
+                    {
+                        Console.WriteLine("Please enter an Integer");
+                        continue;
+                    }
+                    if (numM1Cols < minCols)
+                    {
+                        Console.WriteLine("Please enter an Integer greater than 0");
+                        continue;
+                    }
+                    break;
                 }
-                break;
+
+                Console.WriteLine("Please enter the number of rows");
+                while (true)
+                {
+                    try
+                    {
+                        numM1Rows = int.Parse(Console.ReadLine());
+                    }
+                    catch
+                    {
+                        Console.WriteLine("Please enter an Integer");
+                        continue;
+                    }
+                    if (numM1Rows < minRows)
+                    {
+                        Console.WriteLine("Please enter an Integer greater than 0");
+                        continue;
+                    }
+                    break;
+                }
             }
+            
 
             string input = "";
-            double[,] matrix1 = new double[numRows, numCols];
-            double[,] matrix2 = new double[numRows, numCols];
+            double[,] matrix1;
+            double[,] matrix2;
+            if (multing)
+            {
+                matrix1 = new double[numM1Rows, numM1Cols];
+                matrix2 = new double[numM1Cols, numM1Rows];
+
+            }
+            else
+            {
+                matrix1 = new double[numM1Rows, numM1Cols];
+                matrix2 = new double[numM1Rows, numM1Cols];
+
+            }
 
             if (numArrs == 2)
             {
@@ -292,9 +361,9 @@ namespace CrossDotProductAndAngleBetween
                             string[] inputarray = new string[input.Length];
 
                             inputarray = input.Split(",");
-                            if (inputarray.Length != numCols)
+                            if (inputarray.Length != numM1Cols)
                             {
-                                Console.WriteLine("Kindly enter exactly " + numCols + " numbers");
+                                Console.WriteLine("Kindly enter exactly " + numM1Cols + " numbers");
                                 continue;
                             }
                             for (int i = 0; i < inputarray.Length; i++)
@@ -311,7 +380,7 @@ namespace CrossDotProductAndAngleBetween
                         break;
                     }
                     whatRow++;
-                    while (whatRow < numRows)
+                    while (whatRow < numM1Rows)
                     {
                         while (true)
                         {
@@ -321,18 +390,20 @@ namespace CrossDotProductAndAngleBetween
                                 input = Console.ReadLine();
                                 input = input.Replace(" ", "");
                                 string[] inputarray = new string[input.Length];
+                                
 
                                 inputarray = input.Split(",");
-                                if (inputarray.Length != numCols)
+                                
+                                if (inputarray.Length != numM1Cols)
                                 {
-                                    Console.WriteLine("Kindly enter exactly " + numCols + " numbers");
+                                    Console.WriteLine("Kindly enter exactly " + numM1Cols + " numbers");
                                     continue;
                                 }
                                 for (int i = 0; i < inputarray.Length; i++)
                                 {
                                     matrix1[whatRow, i] = double.Parse(inputarray[i]);
                                 }
-                            }
+                            } //catching here????
                             catch
                             {
                                 Console.WriteLine("Kindly enter numbers");
@@ -353,9 +424,9 @@ namespace CrossDotProductAndAngleBetween
                             string[] inputarray = new string[input.Length];
 
                             inputarray = input.Split(",");
-                            if (inputarray.Length != numCols)
+                            if (inputarray.Length != numM1Rows)
                             {
-                                Console.WriteLine("Kindly enter exactly " + numCols + " numbers");
+                                Console.WriteLine("Kindly enter exactly " + numM1Rows + " numbers");
                                 continue;
                             }
                             for (int i = 0; i < inputarray.Length; i++)
@@ -371,7 +442,7 @@ namespace CrossDotProductAndAngleBetween
                         break;
                     }
                     whatRow++;
-                    while (whatRow < numRows)
+                    while (whatRow < numM1Cols)
                     {
                         while (true)
                         {
@@ -381,21 +452,34 @@ namespace CrossDotProductAndAngleBetween
                                 input = Console.ReadLine();
                                 input = input.Replace(" ", "");
                                 string[] inputarray = new string[input.Length];
+                                
 
                                 inputarray = input.Split(",");
-                                if (inputarray.Length != numCols)
+                                
+                                if (inputarray.Length != numM1Rows)
                                 {
-                                    Console.WriteLine("Kindly enter exactly " + numCols + " numbers");
+                                    Console.WriteLine("Kindly enter exactly " + numM1Rows + " numbers");
                                     continue;
                                 }
                                 for (int i = 0; i < inputarray.Length; i++)
                                 {
+                                    
                                     matrix2[whatRow, i] = double.Parse(inputarray[i]);
                                 }
                             }
-                            catch
+                            catch (FormatException)
                             {
                                 Console.WriteLine("Kindly enter numbers");
+                                continue;
+                            } catch (IndexOutOfRangeException)
+                            {
+                                Console.WriteLine("OOB");
+                                Console.WriteLine(matrix2.GetLength(0) + "Rows");
+                                Console.WriteLine(matrix2.GetLength(1) + "Cols");
+                                continue;
+                            } catch
+                            {
+                                Console.WriteLine("?????????");
                                 continue;
                             }
                             break;
@@ -417,9 +501,9 @@ namespace CrossDotProductAndAngleBetween
                         string[] inputarray = new string[input.Length];
 
                         inputarray = input.Split(",");
-                        if (inputarray.Length != numCols)
+                        if (inputarray.Length != numM1Cols)
                         {
-                            Console.WriteLine("Kindly enter exactly " + numCols + " numbers");
+                            Console.WriteLine("Kindly enter exactly " + numM1Cols + " numbers");
                             continue;
                         }
                         for (int i = 0; i < inputarray.Length; i++)
@@ -435,7 +519,7 @@ namespace CrossDotProductAndAngleBetween
                     break;
                 }
                 whatRow++;
-                while (whatRow < numRows)
+                while (whatRow < numM1Rows)
                 {
                     while (true)
                     {
@@ -447,9 +531,9 @@ namespace CrossDotProductAndAngleBetween
                             string[] inputarray = new string[input.Length];
 
                             inputarray = input.Split(",");
-                            if (inputarray.Length != numCols)
+                            if (inputarray.Length != numM1Cols)
                             {
-                                Console.WriteLine("Kindly enter exactly " + numCols + " numbers");
+                                Console.WriteLine("Kindly enter exactly " + numM1Cols + " numbers");
                                 continue;
                             }
                             for (int i = 0; i < inputarray.Length; i++)
@@ -478,6 +562,18 @@ namespace CrossDotProductAndAngleBetween
 
     public class MatrixCalculator
     {
+
+        public static void PrintMatrix(double[,] matrix)
+        {
+            for (int i = 0; i < matrix.GetLength(0); i++)
+            {
+                for (int j = 0; j < matrix.GetLength(1); j++)
+                {
+                    Console.Write(matrix[i, j] + ",");
+                }
+                Console.WriteLine();
+            }
+        }
         public static double[,] ScalerMult(double[,] matrix, double multiplier)
         {
             for (int i = 0; i < matrix.GetLength(0);i++)
@@ -487,14 +583,7 @@ namespace CrossDotProductAndAngleBetween
                     matrix[i, j] = matrix[i, j] * multiplier;
                 }
             }
-            for (int i = 0; i < matrix.GetLength(0); i++)
-            {
-                for (int j = 0; j < matrix.GetLength(1); j++)
-                {
-                    Console.Write(matrix[i, j] + ",");
-                }
-                Console.WriteLine();
-            }
+            PrintMatrix(matrix);
 
             return matrix;
         }
@@ -510,14 +599,7 @@ namespace CrossDotProductAndAngleBetween
                 }
             }
 
-            for (int i = 0; i < result.GetLength(0); i++)
-            {
-                for (int j = 0; j < result.GetLength(1); j++)
-                {
-                    Console.Write(result[i, j] + ",");
-                }
-                Console.WriteLine();
-            }
+            PrintMatrix(result);
             return result;
         }
 
@@ -531,14 +613,7 @@ namespace CrossDotProductAndAngleBetween
                     result[i, j] = matrix1[i, j] - matrix2[i, j];
                 }
             }
-            for (int i = 0; i < result.GetLength(0); i++)
-            {
-                for (int j = 0; j < result.GetLength(1); j++)
-                {
-                    Console.Write(result[i, j] + ",");
-                }
-                Console.WriteLine();
-            }
+            PrintMatrix(result);
             return result;
         }
 
@@ -565,14 +640,193 @@ namespace CrossDotProductAndAngleBetween
                 }
             }
 
+            PrintMatrix(result);
+            return result;
+        }
+
+        public static double[,] Multiplication(double[,] matrix1, double[,] matrix2)
+        {
+            double[,] result = new double[matrix1.GetLength(0), matrix2.GetLength(1)];
+
+
+            
+
+            
+
+            
+            for (int k = 0; k < matrix1.GetLength(0); k++) //rows of matrix1
+            {
+               
+                for (int i = 0; i < matrix2.GetLength(1); i++) //cols of matrix2
+                {
+                    for (int l = 0; l < matrix1.GetLength(1); l++)
+                    {
+                        result[k, i] += matrix1[k, l] * matrix2[l, i];
+                        
+                    }  
+                }
+                    
+                
+            }
+
+            PrintMatrix(result);
+            return result;
+        }
+
+        public static double[,] GetXRotationMatrix(float degree)
+        {
+            double[,] result = new double[4, 4];
+            result[0, 0] = 1;
+            result[0, 1] = 0;
+            result[0, 2] = 0;
+            result[0, 3] = 0;
+
+            result[1, 0] = 0;
+            result[1, 1] = Math.Cos(degree);
+            result[1, 2] = Math.Sin(degree) * -1;
+            result[1, 3] = 0;
+
+            result[2, 0] = 0;
+            result[2, 1] = Math.Sin(degree);
+            result[2, 2] = Math.Cos(degree);
+            result[2, 3] = 0;
+
+            result[3, 0] = 0;
+            result[3, 1] = 0;
+            result[3, 2] = 0;
+            result[3, 3] = 1;
+
+            return result;
+
+        }
+
+        public static double[,] GetYRotationMatrix(float degree)
+        {
+            double[,] result = new double[4, 4];
+            result[0, 0] = Math.Cos(degree);
+            result[0, 1] = 0;
+            result[0, 2] = Math.Sin(degree);
+            result[0, 3] = 0;
+
+            result[1, 0] = 0;
+            result[1, 1] = 1;
+            result[1, 2] = 0;
+            result[1, 3] = 0;
+
+            result[2, 0] = Math.Sin(degree) * -1;
+            result[2, 1] = 0;
+            result[2, 2] = Math.Cos(degree);
+            result[2, 3] = 0;
+
+            result[3, 0] = 0;
+            result[3, 1] = 0;
+            result[3, 2] = 0;
+            result[3, 3] = 1;
+
+            return result;
+        }
+
+        public static double[,] GetZRotationMatrix(float degree)
+        {
+            double[,] result = new double[4, 4];
+
+            result[0, 0] = Math.Cos(degree);
+            result[0, 1] = Math.Sin(degree) * -1;
+            result[0, 2] = 0;
+            result[0, 3] = 0;
+
+            result[1, 0] = Math.Sin(degree);
+            result[1, 1] = Math.Cos(degree);
+            result[1, 2] = 0;
+            result[1, 3] = 0;
+
+            result[2, 0] = 0;
+            result[2, 1] = 0;
+            result[2, 2] = 1;
+            result[2, 3] = 0;
+
+            result[3, 0] = 0;
+            result[3, 1] = 0;
+            result[3, 2] = 0;
+            result[3, 3] = 1;
+
+            return result;
+        }
+
+        public static double[,] MakeTransformationMatrix(double[,] matrix)
+        {
+            double[,] result = new double[matrix.GetLength(0) + 1, matrix.GetLength(1) + 1];
+
             for (int i = 0; i < result.GetLength(0); i++)
             {
-                for (int j = 0; j < result.GetLength(1); j++)
+                for (int j = 0;  j < result.GetLength(1); j++)
                 {
-                    Console.Write(result[i, j] + ",");
+                    if (j > matrix.GetLength(1) -1 || i > matrix.GetLength(0)-1)
+                    {
+                        if (j > matrix.GetLength(1) - 1 &&  i > matrix.GetLength(0)-1)
+                        {
+                            result[i, j] = 1;
+                        } else
+                        {
+                            result[i, j] = 0;
+                        }
+                    } else
+                    {
+                        result[i, j] = matrix[i, j];
+                    }
+
                 }
-                Console.WriteLine();
             }
+            PrintMatrix(result);
+
+            return result;
+
+        }
+
+        public static double[,] InitMatrix(int rows, int cols)
+        {
+            double[,] matrix = new double[rows, cols];
+            for (int i = 0; i < rows; i++)
+            {
+                for (int j = 0;j < cols; j++)
+                {
+                    if (i == j)
+                    {
+                        matrix[i, j] = 1;
+                    }
+                    else
+                    {
+                        matrix[i, j] = 0;
+                    }
+                }
+            }
+            PrintMatrix(matrix);
+            return matrix;
+        }
+
+        public static double[,] RotateMatrix(double[,] matrix, float xDegree, float yDegree, float zDegree)
+        {
+            double[,] result = new double[matrix.GetLength(0), matrix.GetLength(1)];
+
+            if (xDegree != 0)
+            {
+                double[,] xMatrix = GetXRotationMatrix(xDegree);
+            }
+            if (yDegree != 0)
+            {
+                double[,] yMatrix = GetYRotationMatrix(yDegree);
+            }
+            if (zDegree != 0)
+            {
+                double[,] zMatrix = GetZRotationMatrix(zDegree);
+            }
+
+
+
+
+
+
+
             return result;
         }
     }
