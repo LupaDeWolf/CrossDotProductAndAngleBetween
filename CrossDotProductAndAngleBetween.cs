@@ -15,16 +15,16 @@ namespace CrossDotProductAndAngleBetween
         {
             GetInput.GetInput input = new GetInput.GetInput();
             int whatDo = 0;
-            Console.WriteLine("Please enter one of corresponding numbers:\n1: Cross Product\n2: Dot Product\n3: Angle Between\n4: Magnetude\n5: Projection\n6: Matrix Scaler Multiplication\n7: Matrix Addition\n8: Matrix Subtraction\n9: Transpose\n10: Matrix Multiplication\n11: Make Transformation Matrix");
+            Console.WriteLine("Please enter one of corresponding numbers:\n1: Cross Product\n2: Dot Product\n3: Angle Between\n4: Magnetude\n5: Projection\n6: Matrix Scaler Multiplication\n7: Matrix Addition\n8: Matrix Subtraction\n9: Transpose\n10: Matrix Multiplication\n11: Make Transformation Matrix\n12 Rotate atrix");
             while (true)
             {
                 try
                 {
 
                     whatDo = int.Parse(Console.ReadLine());
-                    if (whatDo > 11 || whatDo < 1)
+                    if (whatDo > 12 || whatDo < 1)
                     {
-                        Console.WriteLine("Please enter a number between 1 and 11");
+                        Console.WriteLine("Please enter a number between 1 and 12");
                         continue;
                     }
                 }
@@ -89,6 +89,9 @@ namespace CrossDotProductAndAngleBetween
                     matrixVals = GetMatrixInput(1, 1, 1);
                     MatrixCalculator.MakeTransformationMatrix(matrixVals.Item1);
                     break;
+                case 12:
+                    matrixVals = GetMatrixInput(1, 1, 1);
+                    MatrixCalculator.RotateMatrix(matrixVals.Item1, GetInput.GetInput.GetFloatInput("Please enter the X rotation in degrees (0 if not rotating)", "Please enter number"), );
             }
         }
 
@@ -807,23 +810,29 @@ namespace CrossDotProductAndAngleBetween
         public static double[,] RotateMatrix(double[,] matrix, float xDegree, float yDegree, float zDegree)
         {
             double[,] result = new double[matrix.GetLength(0), matrix.GetLength(1)];
+            double[,] xMatrix = InitMatrix(matrix.GetLength(0), matrix.GetLength(1));
+            double[,] yMatrix = InitMatrix(matrix.GetLength(0), matrix.GetLength(1));
+            double[,] zMatrix = InitMatrix(matrix.GetLength(0), matrix.GetLength(1));
 
             if (xDegree != 0)
             {
-                double[,] xMatrix = GetXRotationMatrix(xDegree);
+                xMatrix = GetXRotationMatrix(xDegree);
             }
             if (yDegree != 0)
             {
-                double[,] yMatrix = GetYRotationMatrix(yDegree);
+                yMatrix = GetYRotationMatrix(yDegree);
             }
             if (zDegree != 0)
             {
-                double[,] zMatrix = GetZRotationMatrix(zDegree);
+                zMatrix = GetZRotationMatrix(zDegree);
             }
 
+            result = Multiplication(yMatrix, xMatrix);
+            result = Multiplication(zMatrix, result);
 
+            result = Multiplication(matrix, result);
 
-
+            PrintMatrix(result);
 
 
 
